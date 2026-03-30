@@ -1,8 +1,16 @@
 package com.logprocesor.app;
 
-/** Hello world!. */
+import java.io.File;
+
+/** Starting point of the app. */
 public class App {
+  /** Starting point of the app. */
   public static void main(String[] args) {
-    System.out.println("Hello World!");
+
+    File dir = new File("logs");
+
+    if (dir.exists() && dir.isDirectory()) {
+      File[] files = dir.listFiles((directory, name) -> name.toLowerCase().endsWith(".log"));
+    }
   }
 }
