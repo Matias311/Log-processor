@@ -4,6 +4,7 @@ import com.logprocesor.app.util.ChecksData;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Map;
 
 /**
  * Represent the information of a logger, with all the data that it needs. {@code 2026-03-28
@@ -15,16 +16,26 @@ public class LogStructure {
   private LocalDateTime formattedDate;
   private String level;
   private String message;
+  private String action;
+  private Map<String, String> extraInformation;
 
-  private LogStructure(String dateIn, String level, String message) {
+  private LogStructure(
+      String dateIn,
+      String level,
+      String action,
+      String message,
+      Map<String, String> extraInformation) {
     ChecksData.verifyString(dateIn, "The date must have a value but was: " + dateIn);
     ChecksData.verifyString(level, "The level must have a value but was: " + level);
     ChecksData.verifyString(message, "The message must have a value but was: " + message);
+    ChecksData.verifyString(action, "The action must have a value but was: " + action);
 
     try {
       this.formattedDate = LocalDateTime.parse(dateIn, format);
       this.level = LoggerLevel.valueOf(level.toUpperCase()).toString();
       this.message = message;
+      this.action = action;
+      this.extraInformation = extraInformation.isEmpty() ? null : extraInformation;
     } catch (DateTimeParseException e) {
       System.out.println(
           "Error: The date of the file: "
@@ -50,15 +61,22 @@ public class LogStructure {
    *
    * @param dateIn is the date that comes of the file
    * @param level is the level of the log that comes of the file
+   * @param action is the action that comes of the log
    * @param message is the message that comes of the log
+   * @param extraInformation is the extra information that have the file log
    * @return return the logstructure model with all the information, is inmutable (doesnt have
    *     setters)
    * @throws DateTimeParseException if the date of the log isnt equals to YYYY-MM-DD HH:MM:SS
    * @throws IllegalArgumentException when dateIn, level, message is empty / null and when the level
    *     is invalid
    */
-  public static LogStructure of(String dateIn, String level, String message) {
-    return new LogStructure(dateIn, level, message);
+  public static LogStructure of(
+      String dateIn,
+      String level,
+      String action,
+      String message,
+      Map<String, String> extraInformation) {
+    return new LogStructure(dateIn, level, action, message, extraInformation);
   }
 
   public DateTimeFormatter getFormat() {
@@ -77,6 +95,14 @@ public class LogStructure {
     return message;
   }
 
+  public String getAction() {
+    return action;
+  }
+
+  public Map<String, String> getExtraInformation() {
+    return extraInformation;
+  }
+
   @Override
   public String toString() {
     return "LogStructure [format="
@@ -87,6 +113,10 @@ public class LogStructure {
         + level
         + ", message="
         + message
+        + ", action="
+        + action
+        + ", extra information="
+        + extraInformation
         + "]";
   }
 
