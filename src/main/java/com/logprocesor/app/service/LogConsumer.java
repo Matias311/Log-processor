@@ -34,7 +34,7 @@ public class LogConsumer implements Callable<LoggerSummary> {
 
     Long countFailPayments =
         listLog.stream()
-            .map(LogStructure::getAction)
+            .map(LogStructure::getMessage)
             .filter(a -> a.equals("Payment failed"))
             .count();
 
@@ -43,11 +43,22 @@ public class LogConsumer implements Callable<LoggerSummary> {
     List<String> listUsersWithSuspiciousActions =
         listLog.stream()
             .filter(
-                l ->
-                    l.getExtraInformation().get("userId") != null
-                        || !l.getExtraInformation().get("userId").isEmpty())
-            .filter(l -> l.getLevel().contains("ERROR") || l.getLevel().contains("WARN"))
+                l -> {
+                  Map<String, String> extraInfo = l.getExtraInformation();
+                  String level = l.getLevel();
+                  // Check if extraInformation is not null, then check userId
+                  if (extraInfo == null) {
+                    return false;
+                  }
+                  String userId = extraInfo.get("userId");
+                  // Proper precedence: (userId valid AND (ERROR or WARN))
+                  return userId != null
+                      && !userId.isEmpty()
+                      && (level.contains("ERROR") || level.contains("WARN"));
+                })
             .map(l -> l.getExtraInformation().get("userId"))
+            // Filter out any null values before groupingBy (defensive)
+            .filter(userId -> userId != null)
             .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
             .entrySet()
             .stream()

@@ -53,16 +53,16 @@ public class LoggerSummary {
   @Override
   public String toString() {
     return "LoggerSummary [countService="
-                + countService
-                + ", countFailPayments="
-                + countFailPayments
-                + ", totalEntries="
-                + totalEntries
-                + ", listUsersWithSuspiciousActions="
-                + listUsersWithSuspiciousActions
-            == null
-        ? "There are no suspicious users"
-        : listUsersWithSuspiciousActions + "]";
+        + countService
+        + ", countFailPayments="
+        + countFailPayments
+        + ", totalEntries="
+        + totalEntries
+        + ", listUsersWithSuspiciousActions="
+        + (listUsersWithSuspiciousActions == null
+            ? " There are no users with suspicious actions"
+            : listUsersWithSuspiciousActions)
+        + "]";
   }
 
   public Map<String, Long> getCountService() {

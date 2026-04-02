@@ -19,7 +19,7 @@ public class ParserLog {
    * @param line is the line from the file with the correct format
    * @return a {@link LogStructure} or a {@link Optional} empty if can't parse the line
    */
-  public Optional<LogStructure> parse(String line) {
+  public static Optional<LogStructure> parse(String line) {
     try {
       String[] split = line.split("\\|", 5);
 
@@ -38,6 +38,7 @@ public class ParserLog {
           LogStructure.of(
               split[0].trim(), split[1].trim(), split[2].trim(), split[3].trim(), extraParse));
     } catch (Exception e) {
+      System.out.println(e);
       return Optional.empty();
     }
   }
